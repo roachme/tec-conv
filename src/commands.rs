@@ -4,6 +4,20 @@ use crate::task::{self, Task};
 use crate::unit::Unit;
 use crate::workflow::Workflow;
 
+pub fn columns() -> Result<(), String> {
+    let wf = Workflow::load();
+
+    for (i, stage) in wf.stages.iter().enumerate() {
+        println!("{}. {}", i + 1, stage);
+    }
+
+    match &wf.source {
+        Some(path) => println!("\n(from '{}')", path.display()),
+        None => println!("\n(built-in default; see conv.cfg.example to customize)"),
+    }
+    Ok(())
+}
+
 pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
     let wf = Workflow::load();
     let tasks = task::list_tasks(desk)

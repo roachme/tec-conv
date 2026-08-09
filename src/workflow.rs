@@ -21,6 +21,8 @@ const DEFAULT_STAGES: &[&str] = &["blog", "curr", "review", "done"];
 
 pub struct Workflow {
     pub stages: Vec<String>,
+    /// Path the stages were loaded from, or None for the built-in default.
+    pub source: Option<PathBuf>,
 }
 
 impl Workflow {
@@ -30,7 +32,10 @@ impl Workflow {
                 Ok(text) => {
                     let stages = Self::parse(&text);
                     if !stages.is_empty() {
-                        return Workflow { stages };
+                        return Workflow {
+                            stages,
+                            source: Some(path),
+                        };
                     }
                     eprintln!(
                         "conv: warning: '{}' has no stages, using built-in default",
@@ -49,6 +54,7 @@ impl Workflow {
 
         Workflow {
             stages: DEFAULT_STAGES.iter().map(|s| s.to_string()).collect(),
+            source: None,
         }
     }
 

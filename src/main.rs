@@ -19,10 +19,11 @@ fn usage() -> String {
         "usage: {p} [options] [<command>] [args...]\n\
          \n\
          commands:\n\
-         \x20 ls   [-s STAGE]      list tasks in a desk, grouped by workflow stage (default)\n\
-         \x20 mv   [<task>] <stage> move a task to a workflow stage\n\
-         \x20 next [<task>]        move a task to its next workflow stage\n\
-         \x20 help                  show this message\n\
+         \x20 ls      [-s STAGE]      list tasks in a desk, grouped by workflow stage (default)\n\
+         \x20 mv      [<task>] <stage> move a task to a workflow stage\n\
+         \x20 next    [<task>]        move a task to its next workflow stage\n\
+         \x20 columns                  show the stages in the current workflow, in order\n\
+         \x20 help                     show this message\n\
          \n\
          options (same as gmux(1), tec's other plugin):\n\
          \x20 -T, --taskbase PATH  tec taskbase directory\n\
@@ -145,6 +146,12 @@ fn run(opts: GlobalOpts) -> Result<(), String> {
             };
             let desk = resolve_desk(&opts)?;
             commands::next(&desk, task)
+        }
+        "columns" => {
+            if !args.is_empty() {
+                return Err("usage: conv [options] columns".to_string());
+            }
+            commands::columns()
         }
         other => Err(format!("unknown command '{}'\n\n{}", other, usage())),
     }

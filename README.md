@@ -17,9 +17,10 @@ directly as `conv <command>`.
 ### Commands
 
 ```
-conv [options] ls   [-s STAGE]       list tasks in a desk, grouped by workflow stage (default)
-conv [options] mv   [<task>] <stage> move a task to a workflow stage
-conv [options] next [<task>]         move a task to its next workflow stage
+conv [options] ls      [-s STAGE]      list tasks in a desk, grouped by workflow stage (default)
+conv [options] mv      [<task>] <stage> move a task to a workflow stage
+conv [options] next    [<task>]        move a task to its next workflow stage
+conv [options] columns                  show the stages in the current workflow, in order
 ```
 
 Its option set mirrors `gmux(1)`, tec's other plugin:

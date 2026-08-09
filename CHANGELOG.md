@@ -10,6 +10,7 @@
 - `conv`: Add `--desk-path` for standalone use outside of tec's env/desk resolution
 - `conv`: Default `<task>` arguments to the desk's current task, and the bare command to `ls`, matching gmux's conventions
 - `conv`: Add `desc` and `conv.cfg.example` for the plugin directory
+- `conv`: Add new command `columns` to show the stages in the current workflow, in order
 
 ### Changed
 

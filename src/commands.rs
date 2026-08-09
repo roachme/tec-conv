@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use crate::color::{self, Palette};
 use crate::task::{self, Task};
 use crate::unit::Unit;
 use crate::workflow::Workflow;
@@ -67,15 +68,16 @@ pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
 
     let stage_w = rows.iter().map(|(s, _)| s.len()).max().unwrap_or(0);
     let id_w = rows.iter().map(|(_, t)| t.id.len()).max().unwrap_or(0);
+    let palette = Palette::detect();
 
     for (stage, t) in rows {
+        let stage_padded = format!("{:sw$}", stage, sw = stage_w);
+        let id_padded = format!("{:iw$}", t.id, iw = id_w);
         println!(
-            "{:sw$}  {:iw$}  {}",
-            stage,
-            t.id,
+            "{}  {}  {}",
+            palette.paint(color::BOLD_GREEN, &stage_padded),
+            palette.paint(color::BOLD_BLUE, &id_padded),
             t.desc.as_deref().unwrap_or("-"),
-            sw = stage_w,
-            iw = id_w
         );
     }
     Ok(())

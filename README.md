@@ -35,6 +35,11 @@ blog        commit    Add commit command plugin gmux
 curr        00000015  Add gmux commit command
 ```
 
+On a terminal, the stage column is bold green and task IDs are bold blue,
+mirroring `tec(1)`'s own color convention (`tec/cli/aux/color.c`):
+colorized only when stdout is a terminal, plain otherwise (redirected/
+piped output, or `NO_COLOR` set - see https://no-color.org).
+
 Its option set mirrors `gmux(1)`, tec's other plugin:
 
 ```

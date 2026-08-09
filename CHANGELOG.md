@@ -2,7 +2,7 @@
 
 ### Added
 
-- `conv`: Add workflow-manager commands `ls`, `mv`, and `next` for tasks in a desk
+- `conv`: Add workflow-manager commands `ls`, `mv`, and `next` for tasks in a desk (`ls` prints one row per task: stage, task id, description)
 - `conv`: Add `.tec/column` as the flat `key : val` file storing a task's workflow stage, alongside the existing `.tec/units`
 - `conv`: Add custom workflow config file (`conv.cfg`), searched at `$TEC_CONV_CONFIG`, `$XDG_CONFIG_HOME/tec/conv.cfg` (or `~/.config/tec/conv.cfg`), then `~/.tec/conv.cfg`, falling back to a built-in default
 - `conv`: Add `.`/`..` task shorthand for the desk's current/previous task, read from `DESK/.tec/toggles`

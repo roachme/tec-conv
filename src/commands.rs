@@ -18,6 +18,8 @@ pub fn columns() -> Result<(), String> {
     Ok(())
 }
 
+const UNASSIGNED: &str = "unassigned";
+
 pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
     let wf = Workflow::load();
     let tasks = task::list_tasks(desk)
@@ -28,58 +30,55 @@ pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
         return Ok(());
     }
 
-    let mut unassigned: Vec<&Task> = Vec::new();
-    let mut staged: Vec<Vec<&Task>> = wf.stages.iter().map(|_| Vec::new()).collect();
-    let mut other: Vec<(String, Vec<&Task>)> = Vec::new();
-
-    for t in &tasks {
-        match t.stage.as_deref() {
-            None => unassigned.push(t),
-            Some(s) => match wf.index_of(s) {
-                Some(i) => staged[i].push(t),
-                None => match other.iter_mut().find(|(name, _)| name == s) {
-                    Some(bucket) => bucket.1.push(t),
-                    None => other.push((s.to_string(), vec![t])),
-                },
-            },
-        }
-    }
-    other.sort_by(|a, b| a.0.cmp(&b.0));
+    // Column display order: unassigned first, then the configured workflow
+    // stages in order, then any other/custom stage names found on disk.
+    let mut order: Vec<String> = vec![UNASSIGNED.to_string()];
+    order.extend(wf.stages.iter().cloned());
+    let mut other: Vec<String> = tasks
+        .iter()
+        .filter_map(|t| t.stage.clone())
+        .filter(|s| wf.index_of(s).is_none())
+        .collect();
+    other.sort();
+    other.dedup();
+    order.extend(other);
 
     let show = |name: &str| stage_filter.map_or(true, |f| f.eq_ignore_ascii_case(name));
-    let mut printed_any = false;
 
-    if !unassigned.is_empty() && show("unassigned") {
-        print_bucket("UNASSIGNED", &unassigned);
-        printed_any = true;
-    }
-    for (i, stage) in wf.stages.iter().enumerate() {
-        if show(stage) {
-            print_bucket(&stage.to_uppercase(), &staged[i]);
-            printed_any = true;
+    let mut rows: Vec<(&str, &Task)> = Vec::new();
+    for stage in &order {
+        if !show(stage) {
+            continue;
         }
-    }
-    for (name, items) in &other {
-        if show(name) {
-            print_bucket(name, items);
-            printed_any = true;
-        }
+        let mut group: Vec<&Task> = tasks
+            .iter()
+            .filter(|t| t.stage.as_deref().unwrap_or(UNASSIGNED) == stage.as_str())
+            .collect();
+        group.sort_by(|a, b| a.id.cmp(&b.id));
+        rows.extend(group.into_iter().map(|t| (stage.as_str(), t)));
     }
 
-    if !printed_any {
+    if rows.is_empty() {
         if let Some(f) = stage_filter {
             println!("no tasks in stage '{}'", f);
         }
+        return Ok(());
+    }
+
+    let stage_w = rows.iter().map(|(s, _)| s.len()).max().unwrap_or(0);
+    let id_w = rows.iter().map(|(_, t)| t.id.len()).max().unwrap_or(0);
+
+    for (stage, t) in rows {
+        println!(
+            "{:sw$}  {:iw$}  {}",
+            stage,
+            t.id,
+            t.desc.as_deref().unwrap_or("-"),
+            sw = stage_w,
+            iw = id_w
+        );
     }
     Ok(())
-}
-
-fn print_bucket(name: &str, items: &[&Task]) {
-    println!("{} ({})", name, items.len());
-    for t in items {
-        println!("  {:<10} {}", t.id, t.desc.as_deref().unwrap_or("-"));
-    }
-    println!();
 }
 
 /// Writes the task's `.tec/column` file to point at `stage` (which must

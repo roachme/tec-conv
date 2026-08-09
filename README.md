@@ -23,6 +23,18 @@ conv [options] next    [<task>]        move a task to its next workflow stage
 conv [options] columns                  show the stages in the current workflow, in order
 ```
 
+`ls` prints one aligned row per task, stage first, then task id, then
+description, ordered by workflow stage (unassigned first, then each
+configured stage in order, then any other/custom stage names found on
+disk):
+
+```
+unassigned  00000014  Fix option PATH exists in cd
+blog        00000018  Use GNUlib tree data structure
+blog        commit    Add commit command plugin gmux
+curr        00000015  Add gmux commit command
+```
+
 Its option set mirrors `gmux(1)`, tec's other plugin:
 
 ```

@@ -1,0 +1,13 @@
+# conv workflow config
+#
+# Install at $XDG_CONFIG_HOME/tec/conv.cfg (or ~/.config/tec/conv.cfg),
+# ~/.tec/conv.cfg, or point $TEC_CONV_CONFIG at a file of your own.
+#
+# One "stage : <name>" line per workflow stage, listed in order from
+# first (where untriaged tasks start) to last ("done"). Comments start
+# with '#' or ';'. A bare stage name with no "stage :" prefix also works.
+
+stage : blog
+stage : curr
+stage : review
+stage : done

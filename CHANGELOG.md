@@ -12,8 +12,11 @@
 - `conv`: Add `desc` and `conv.cfg.example` for the plugin directory
 - `conv`: Add new command `columns` to show the stages in the current workflow, in order
 - `conv`: Colorize `ls` output (bold green stage, bold blue task id) when stdout is a terminal, honoring `NO_COLOR`
+- `conv`: Add `-a`/`--all` flag to `ls` to include `done` tasks
 
 ### Changed
+
+- `conv`: `ls` no longer shows tasks in the `done` stage by default; pass `-a`/`--all` to include them (an explicit `-s`/`--stage` filter still shows that stage regardless)
 
 ### Fixed
 

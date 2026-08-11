@@ -21,7 +21,7 @@ pub fn columns() -> Result<(), String> {
 
 const UNASSIGNED: &str = "unassigned";
 
-pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
+pub fn ls(desk: &Path, stage_filter: Option<&str>, show_all: bool) -> Result<(), String> {
     let wf = Workflow::load();
     let tasks = task::list_tasks(desk)
         .map_err(|e| format!("cannot read desk '{}': {}", desk.display(), e))?;
@@ -30,6 +30,10 @@ pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
         println!("no tasks found in '{}'", desk.display());
         return Ok(());
     }
+
+    // By convention the last configured stage is "done"; hide it unless
+    // -a/--all was given or the user explicitly asked to see that stage.
+    let done_stage = wf.stages.last().map(String::as_str);
 
     // Column display order: unassigned first, then the configured workflow
     // stages in order, then any other/custom stage names found on disk.
@@ -44,7 +48,10 @@ pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
     other.dedup();
     order.extend(other);
 
-    let show = |name: &str| stage_filter.map_or(true, |f| f.eq_ignore_ascii_case(name));
+    let show = |name: &str| match stage_filter {
+        Some(f) => f.eq_ignore_ascii_case(name),
+        None => show_all || Some(name) != done_stage,
+    };
 
     let mut rows: Vec<(&str, &Task)> = Vec::new();
     for stage in &order {
@@ -60,8 +67,12 @@ pub fn ls(desk: &Path, stage_filter: Option<&str>) -> Result<(), String> {
     }
 
     if rows.is_empty() {
-        if let Some(f) = stage_filter {
-            println!("no tasks in stage '{}'", f);
+        match stage_filter {
+            Some(f) => println!("no tasks in stage '{}'", f),
+            None if !show_all => {
+                println!("no tasks found (pass -a to include 'done' tasks)")
+            }
+            None => {}
         }
         return Ok(());
     }

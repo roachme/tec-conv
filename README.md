@@ -26,7 +26,9 @@ conv [options] columns                  show the stages in the current workflow,
 `ls` prints one aligned row per task, stage first, then task id, then
 description, ordered by workflow stage (unassigned first, then each
 configured stage in order, then any other/custom stage names found on
-disk):
+disk). Tasks in the last configured stage ("done" in the built-in default)
+are hidden unless `-a`/`--all` is given, or `-s`/`--stage` explicitly asks
+for that stage:
 
 ```
 unassigned  00000014  Fix option PATH exists in cd
@@ -49,6 +51,7 @@ Its option set mirrors `gmux(1)`, tec's other plugin:
 -d, --desk NAME        desk name (else the env's current-desk toggle)
 --desk-path PATH        desk directory, bypassing -T/-e/-d resolution entirely
 -s, --stage NAME        only list tasks in this stage (ls only)
+-a, --all               include 'done' tasks (ls only)
 ```
 
 The desk to operate on is resolved as: `--desk-path` if given; else

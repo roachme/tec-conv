@@ -33,6 +33,7 @@ fn usage() -> String {
          \x20 -d, --desk NAME      desk name (else the env's current-desk toggle)\n\
          \x20 --desk-path PATH     desk directory, bypassing -T/-e/-d resolution entirely\n\
          \x20 -s, --stage NAME     only list tasks in this stage (ls only)\n\
+         \x20 -a, --all            include 'done' tasks (ls only)\n\
          \n\
          the desk to operate on is resolved as: --desk-path if given; else\n\
          <taskbase>/<env>/<desk> (via -T/-e/-d, falling back to their current-env/\n\
@@ -59,6 +60,7 @@ struct GlobalOpts {
     desk_name: Option<String>,
     desk_path: Option<PathBuf>,
     stage_filter: Option<String>,
+    show_all: bool,
     positional: Vec<String>,
 }
 
@@ -84,6 +86,7 @@ fn parse_args(args: &[String]) -> Result<GlobalOpts, String> {
             "-d" | "--desk" => opts.desk_name = Some(next_val(a)?),
             "--desk-path" => opts.desk_path = Some(PathBuf::from(next_val(a)?)),
             "-s" | "--stage" => opts.stage_filter = Some(next_val(a)?),
+            "-a" | "--all" => opts.show_all = true,
             _ => opts.positional.push(a.clone()),
         }
     }
@@ -128,7 +131,7 @@ fn run(opts: GlobalOpts) -> Result<(), String> {
                 return Err("usage: conv [options] ls".to_string());
             }
             let desk = resolve_desk(&opts)?;
-            commands::ls(&desk, opts.stage_filter.as_deref())
+            commands::ls(&desk, opts.stage_filter.as_deref(), opts.show_all)
         }
         "mv" => {
             let (task, stage) = match args.as_slice() {
